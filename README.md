@@ -1,64 +1,67 @@
-# Trekking Management Application (V2)
+# Trekking Management Application (TMA V2)
 
 ## 1. Project Overview
 
-The Trekking Management Application (TMA) is a full-stack web application designed to manage trekking activities, trek staff, trekkers, bookings, trek availability, and administrative operations.
+The Trekking Management Application (TMA V2) is a full-stack web application for managing trekking activities, trek staff, trekkers, bookings, trek availability, and administrative operations.
 
-The application provides separate functionality for three roles:
+The application provides role-based functionality for:
 
 - Admin
 - Trek Staff
-- User (Trekker)
+- User / Trekker
 
-The system replaces manual management through spreadsheets, calls, and other offline methods with a centralized web-based application.
+The project is designed to replace manual trekking management with a centralized web-based application.
 
-The application consists of:
+### Main Technologies
 
-- A Flask backend providing REST APIs
-- A Vue.js frontend providing the user interface
-- SQLite for persistent data storage
-- Redis for caching and Celery task processing
-- Celery for scheduled and asynchronous background jobs
-- Bootstrap for responsive UI styling
+- Flask REST API
+- Vue.js frontend
+- SQLite database
+- Redis caching and message broker
+- Celery background and scheduled jobs
+- Bootstrap CSS
+
+The application is intended to run locally for demonstration and evaluation.
 
 ---
 
 # 2. Problem Statement
 
-Adventure and trekking organizations need to manage multiple trekking routes, staff members, participants, bookings, and available slots.
+Trekking organizations need to manage trekking routes, staff, participants, bookings, available slots, and trekking history.
 
 Manual management can make it difficult to:
 
 - Track available trek slots
 - Manage trek staff
-- Approve and update treks
+- Manage trekking routes
 - Track user registrations
+- Prevent duplicate bookings
 - Prevent overbooking
 - Maintain booking history
-- Generate reports
-- Send reminders to participants
+- Generate activity reports
+- Send reminders
 - Manage trekking statistics
 
-This application provides a centralized system where Admin, Trek Staff, and Trekkers can perform their respective activities according to their roles.
+TMA provides a centralized system where Admins, Trek Staff, and Trekkers can perform their respective operations according to their roles.
 
 ---
 
 # 3. Technology Stack
 
-The application uses the following technologies.
-
 | Technology | Purpose |
 |---|---|
 | Python | Backend programming language |
-| Flask | Backend API framework |
+| Flask | REST API framework |
+| Flask-SQLAlchemy | Database ORM |
+| Flask-CORS | Frontend/backend communication |
 | Vue.js | Frontend framework |
-| Bootstrap | UI styling and responsive design |
-| SQLite | Application database |
+| Vue Router | Frontend navigation |
+| Bootstrap | UI styling |
+| SQLite | Persistent database |
 | Redis | Caching and Celery message broker |
 | Celery | Background and scheduled jobs |
-| HTML | Page structure |
+| HTML | Frontend structure |
 | JavaScript | Frontend functionality |
-| Jinja2 | Used only where required by Flask |
 | CSV | Booking history export |
 
 ---
@@ -77,76 +80,76 @@ The application follows a frontend-backend architecture.
              |                         +-------+-------+
              |                         |               |
              |                      SQLite          Redis
-             |                         |               |
-             |                         |            Celery
-             |                         |               |
-             |                         |        Background Jobs
-             |                         |
-             +-------- REST API -------+
+             |                                         |
+             |                                      Celery
+             |                                         |
+             |                              Background Jobs
+             |
+             +------------ REST API ------------------+
 ```
 
-The frontend communicates with the Flask backend through API endpoints.
+The Vue.js frontend communicates with the Flask backend through REST API endpoints.
 
-The backend handles:
+The Flask backend handles:
 
 - Authentication
-- Authorization
-- Business logic
+- Role-based authorization
 - Trek management
-- Booking management
 - Staff management
+- Booking management
 - Database operations
-- Caching
+- Redis caching
 - Background jobs
+- CSV export processing
 
 ---
 
 # 5. Project Structure
 
 ```text
-.
+trekking_app/
+│
 ├── .gitignore
 ├── README.md
 ├── structure.txt
 │
-├── backend
+├── backend/
 │   ├── app.py
 │   ├── requirements.txt
-│   ├── package-lock.json
 │   ├── trekking.db
 │   │
-│   ├── models
+│   ├── models/
 │   │   ├── __init__.py
 │   │   ├── booking.py
 │   │   ├── trek.py
 │   │   └── user.py
 │   │
-│   ├── routes
+│   ├── routes/
 │   │   ├── __init__.py
 │   │   ├── admin.py
 │   │   ├── auth.py
 │   │   ├── staff.py
 │   │   └── user.py
 │   │
-│   ├── tasks
+│   ├── tasks/
 │   │   ├── __init__.py
 │   │   └── jobs.py
 │   │
-│   ├── utils
+│   ├── utils/
 │   │   ├── __init__.py
 │   │   ├── cache.py
 │   │   └── security.py
 │   │
-│   └── exports
+│   └── exports/
 │
-└── frontend
+└── frontend/
     ├── package.json
     ├── package-lock.json
     │
-    ├── public
+    ├── public/
     │   └── index.html
     │
-    └── src
+    └── src/
         ├── api.js
         ├── App.vue
         ├── auth.js
@@ -154,7 +157,7 @@ The backend handles:
         ├── router.js
         ├── vue.config.js
         │
-        └── components
+        └── components/
             ├── AdminDashboard.vue
             ├── Login.vue
             ├── StaffDashboard.vue
@@ -172,32 +175,50 @@ The main Flask application file.
 
 It is responsible for:
 
-- Creating and configuring the Flask application
-- Initializing the database
-- Registering routes
-- Initializing application services
-- Creating the initial Admin account
-- Starting the backend server
+- Creating the Flask application
+- Configuring SQLite
+- Initializing SQLAlchemy
+- Enabling CORS
+- Registering API blueprints
+- Creating the required export directory
+- Creating the initial Admin account if one does not exist
+- Starting the Flask development server
 
-The backend runs on port `5000`.
+The backend runs on:
 
-## `backend/models/`
+```text
+http://127.0.0.1:5000
+```
 
-Contains the application's database models.
+---
 
-### `user.py`
+# 7. Database Models
 
-Handles user and role-related information.
+The main database models are located in:
 
-Users can represent:
+```text
+backend/models/
+```
 
-- Admin
-- Trek Staff
-- Trekker
+## User
 
-### `trek.py`
+`backend/models/user.py`
 
-Handles trek-related information such as:
+The User model supports the application's main roles:
+
+```text
+admin
+staff
+user
+```
+
+User information includes authentication and role-related information.
+
+## Trek
+
+`backend/models/trek.py`
+
+The Trek model stores information such as:
 
 - Trek ID
 - Trek name
@@ -210,36 +231,39 @@ Handles trek-related information such as:
 - Start date
 - End date
 
-### `booking.py`
+## Booking
 
-Handles booking information such as:
+`backend/models/booking.py`
+
+The Booking model stores information such as:
 
 - Booking ID
 - User ID
 - Trek ID
 - Booking date
 - Booking status
-- Trekking history information
 
 ---
 
-# 7. Backend Routes
+# 8. Backend Routes
 
-The backend routes are divided according to application functionality.
+The backend routes are organized into separate Flask blueprints.
 
 ## `routes/auth.py`
 
-Handles authentication-related operations such as:
+Handles authentication functionality including:
 
 - User registration
 - Login
-- Authentication
 - Logout
-- Role information
+- Current-user information
+- Password handling
+
+Admin registration is not provided.
 
 ## `routes/admin.py`
 
-Handles Admin operations such as:
+Handles Admin operations including:
 
 - Trek management
 - Staff management
@@ -247,35 +271,35 @@ Handles Admin operations such as:
 - User management
 - Booking management
 - Search
-- Reports
-- Statistics
+- Statistics and administrative operations
 
 ## `routes/staff.py`
 
-Handles Trek Staff operations such as:
+Handles Trek Staff operations including:
 
 - Viewing assigned treks
-- Updating trek availability
+- Updating trek information
+- Managing available slots
 - Updating trek status
 - Viewing participants
-- Updating trek completion status
+- Completing treks
 
 ## `routes/user.py`
 
-Handles Trekker operations such as:
+Handles Trekker operations including:
 
 - Viewing available treks
-- Searching treks
-- Filtering treks
+- Searching and filtering
 - Booking treks
 - Viewing bookings
-- Viewing trekking history
-- Updating profile
-- Exporting booking history
+- Cancelling bookings
+- Viewing booking history
+- Updating profile information
+- Triggering CSV booking-history export
 
 ---
 
-# 8. Frontend Structure
+# 9. Frontend Structure
 
 The frontend is developed using Vue.js.
 
@@ -283,148 +307,145 @@ The frontend is developed using Vue.js.
 
 ### `App.vue`
 
-The main Vue application component.
+Main Vue application component.
 
 ### `main.js`
 
-The entry point of the Vue application.
+Entry point of the Vue application.
 
 ### `router.js`
 
-Handles frontend navigation and routes.
+Handles Vue Router navigation.
 
 ### `api.js`
 
-Contains API communication between the Vue frontend and Flask backend.
+Provides the frontend API helper used to communicate with the Flask backend.
 
 ### `auth.js`
 
-Handles frontend authentication-related state and functionality.
+Handles frontend authentication state.
 
 ### `vue.config.js`
 
-Contains Vue CLI configuration, including development API proxy configuration.
+Contains Vue CLI development configuration, including the API proxy used during local development.
 
 ---
 
-# 9. Frontend Components
+# 10. Frontend Components
 
 ## `Login.vue`
 
-Provides the login interface for Admin, Staff, and Trekkers.
+Provides the login interface for Admins, Staff, and Trekkers.
 
 ## `TrekList.vue`
 
-Displays available trekking routes and trek information.
-
-Users can view relevant trek details before making a booking.
+Displays available trekking routes and their information.
 
 ## `UserDashboard.vue`
 
 Provides the Trekker dashboard.
 
-It can display:
+The dashboard supports functionality such as:
 
-- Available treks
-- Booked treks
-- Booking status
-- Trek history
-- Profile information
+- Viewing available treks
+- Viewing bookings
+- Viewing booking status
+- Cancelling bookings
+- Viewing trekking history
+- Exporting booking history as CSV
 
 ## `StaffDashboard.vue`
 
-Provides the Staff dashboard.
+Provides the Trek Staff dashboard.
 
-It can display:
+The dashboard supports:
 
-- Assigned treks
-- Available slots
-- Registered participants
-- Trek status
-- Trek completion information
+- Viewing assigned treks
+- Viewing available slots
+- Viewing participants
+- Updating trek information
+- Updating trek status
+- Completing treks
 
 ## `AdminDashboard.vue`
 
 Provides the Admin dashboard.
 
-It can display:
+The dashboard supports administrative operations such as:
 
-- Total treks
-- Total users
-- Total staff
-- Total bookings
 - Trek management
 - Staff management
+- Staff assignment
 - User management
-- Reports and statistics
+- Booking management
+- Statistics
 
 ---
 
-# 10. User Roles
-
-The application contains three primary roles.
+# 11. User Roles
 
 ## Admin
 
-The Admin is the highest-level user.
+The Admin is the highest-level role.
 
-Admin functionality includes:
+The Admin can:
 
-- Manage trekking routes
-- Create and update treks
+- Create and manage treks
+- Update trek information
 - Remove treks
-- Add Trek Staff
+- Create Trek Staff accounts
 - Assign staff to treks
 - View users
 - View staff
 - View bookings
-- Search users, staff, and treks
-- Deactivate users or staff
-- Manage trek status
-- View trekking statistics
-- View historical trekking information
-- View reports
+- Manage users and staff
+- View application statistics
+- Perform administrative operations
 
-Only one Admin account is intended to exist.
+The Admin account is created automatically when the Flask application is initialized if an Admin account does not already exist.
 
-The Admin account is created programmatically when the application is initialized.
+There is no Admin registration page.
+
+---
 
 ## Trek Staff
 
-Trek Staff are created by the Admin.
+Trek Staff accounts are created by the Admin.
 
-Staff functionality includes:
+Staff can:
 
-- Login after being created by Admin
+- Log in
 - View assigned treks
-- Update available slots
-- Update trek status
+- Update assigned trek information
+- Manage available slots
 - View registered participants
-- Manage participant information
-- Mark treks as started or completed
+- Update trek status
+- Mark assigned treks as completed
 
-Staff members can only manage treks assigned to them.
+Staff access is restricted to the treks assigned to them.
+
+---
 
 ## User / Trekker
 
 Trekkers can register themselves.
 
-User functionality includes:
+Users can:
 
 - Register
-- Login
-- Update profile
+- Log in
+- Update their profile
 - View available treks
-- Search treks
-- Filter treks
+- Search and filter treks
 - Book treks
 - View booking status
-- View trekking history
-- Export booking history
+- Cancel bookings
+- View booking history
+- Export booking history as CSV
 
 ---
 
-# 11. Trek Management
+# 12. Trek Management
 
 A trek contains information such as:
 
@@ -435,7 +456,7 @@ Location
 Difficulty
 Duration
 Available Slots
-Assigned Staff ID
+Assigned Staff
 Status
 Start Date
 End Date
@@ -449,7 +470,7 @@ Moderate
 Hard
 ```
 
-Trek statuses can include:
+Trek status values used by the application can include:
 
 ```text
 Pending
@@ -459,15 +480,13 @@ Closed
 Completed
 ```
 
-The application can maintain additional trek information where required.
-
 ---
 
-# 12. Booking Management
+# 13. Booking Management
 
 A booking represents a user's registration for a trek.
 
-A booking contains information such as:
+A booking contains:
 
 ```text
 Booking ID
@@ -477,7 +496,7 @@ Booking Date
 Status
 ```
 
-Possible booking statuses include:
+Booking statuses include:
 
 ```text
 Booked
@@ -485,298 +504,7 @@ Cancelled
 Completed
 ```
 
-The system is designed to:
-
-- Prevent duplicate bookings
-- Prevent booking beyond available slots
-- Allow booking only for open treks
-- Maintain booking status
-- Maintain trekking history
-
----
-
-# 13. Staff Management
-
-The Admin can create and manage Trek Staff.
-
-Staff information can include:
-
-```text
-Staff ID
-Name
-Contact Details
-Assigned Treks
-Status
-```
-
-The Admin can:
-
-- Add staff
-- Update staff
-- Assign staff to treks
-- Deactivate staff
-- View staff information
-
-A staff member can manage only the treks assigned to them.
-
----
-
-# 14. Authentication and Authorization
-
-The application provides role-based authentication.
-
-Users log in according to their assigned role.
-
-The system differentiates between:
-
-```text
-Admin
-Staff
-User
-```
-
-Role-based authorization ensures that users cannot access functionality outside their assigned permissions.
-
-For example:
-
-- A Trekker cannot access Admin functionality.
-- A Staff member cannot manage all treks.
-- A Staff member can manage only assigned treks.
-- Admin has access to administrative functionality.
-
-The Admin is created programmatically and there is no Admin registration page.
-
-Trekkers can register through the application.
-
----
-
-# 15. Running the Backend
-
-Make sure Python is installed.
-
-Navigate to the backend directory:
-
-```bash
-cd backend
-```
-
-Install the required Python packages:
-
-```bash
-pip install -r requirements.txt
-```
-
-Start the Flask application:
-
-```bash
-python app.py
-```
-
-The backend will run on:
-
-```text
-http://localhost:5000
-```
-
----
-
-# 16. Running the Frontend
-
-Open a separate terminal.
-
-Navigate to the frontend:
-
-```bash
-cd frontend
-```
-
-Install the required packages:
-
-```bash
-npm install
-```
-
-Start the Vue development server:
-
-```bash
-npm run serve
-```
-
-The frontend will be available through the Vue development server.
-
-API requests are configured to communicate with the Flask backend on port `5000`.
-
----
-
-# 17. Redis
-
-Redis is used for application caching and as the message broker for Celery.
-
-Redis should be running when testing:
-
-- Caching
-- Celery worker
-- Celery scheduler
-- Background jobs
-
-The application can continue to operate without Redis for basic functionality, but Redis-dependent features will not work correctly.
-
----
-
-# 18. Redis Caching
-
-The application uses Redis caching for frequently accessed trek information.
-
-Caching helps reduce repeated database queries and improve API response performance.
-
-The cache implementation is located in:
-
-```text
-backend/utils/cache.py
-```
-
-Cached data uses an expiry time so that outdated information is not stored indefinitely.
-
-Important data such as available slots and booking information is handled carefully so that caching does not result in incorrect booking availability.
-
----
-
-# 19. Celery Background Jobs
-
-Celery is used for background and scheduled tasks.
-
-The task implementation is located in:
-
-```text
-backend/tasks/jobs.py
-```
-
-Redis acts as the Celery message broker.
-
-## Start Celery Worker
-
-From the backend directory:
-
-```bash
-cd backend
-celery -A tasks.jobs.celery worker --loglevel=info --pool=solo
-```
-
-The `--pool=solo` option is useful when running Celery on Windows.
-
-## Start Celery Scheduler
-
-```bash
-cd backend
-celery -A tasks.jobs.celery beat --loglevel=info
-```
-
-The scheduler is responsible for running scheduled tasks.
-
----
-
-# 20. Daily Reminder Job
-
-The application supports a scheduled reminder job for upcoming treks.
-
-The reminder can contain information such as:
-
-- Trek name
-- Trek start date
-- Trek location
-- Trek instructions
-- Other relevant trek information
-
-The notification system can use configured email or Google Chat webhook settings.
-
-The scheduled job runs daily at the configured time.
-
----
-
-# 21. Monthly Activity Report
-
-The application supports a monthly activity report for the Admin.
-
-The report can contain information such as:
-
-- Number of treks conducted
-- Number of participating users
-- Popular treks
-- Trekking activity statistics
-- Other relevant monthly information
-
-The scheduled report is generated on the first day of the month.
-
-Email configuration can be used to send the report to the Admin.
-
----
-
-# 22. Email Configuration
-
-By default, application email output can be written to:
-
-```text
-backend/outbox.log
-```
-
-SMTP can be configured using environment variables.
-
-Sensitive SMTP credentials should not be stored directly in the source code.
-
-Example configuration variables may include:
-
-```text
-SMTP_HOST
-SMTP_PORT
-SMTP_USERNAME
-SMTP_PASSWORD
-SMTP_FROM
-```
-
-The exact values depend on the email service being used.
-
----
-
-# 23. Google Chat Notifications
-
-Google Chat reminders can be enabled using a webhook URL.
-
-Configuration:
-
-```text
-GCHAT_WEBHOOK_URL
-```
-
-The webhook URL should never be committed to Git.
-
----
-
-# 24. Booking History Export
-
-Users can export their trekking history as a CSV file.
-
-The export can contain:
-
-```text
-User ID
-Trek Name
-Location
-Booking Status
-Booking Date
-Trek Dates
-```
-
-The export functionality is triggered from the User dashboard.
-
-The export can be processed as a background task so that the user interface does not need to wait for a potentially large export operation.
-
----
-
-# 25. Preventing Overbooking
-
-The application is designed to prevent users from booking a trek when there are no available slots.
-
-The booking process checks:
+The booking system checks:
 
 1. Whether the trek exists.
 2. Whether the trek is open for booking.
@@ -784,29 +512,324 @@ The booking process checks:
 4. Whether available slots remain.
 5. Whether the booking can be created.
 
-This helps prevent duplicate bookings and overbooking.
+These checks help prevent duplicate bookings and overbooking.
 
 ---
 
-# 26. Search and Filtering
+# 14. Staff Management
+
+The Admin can create and manage Trek Staff.
+
+Staff operations include:
+
+- Creating staff accounts
+- Updating staff information
+- Assigning staff to treks
+- Viewing staff
+- Deactivating staff where supported
+
+Staff members can only manage treks assigned to them.
+
+---
+
+# 15. Authentication and Authorization
+
+The application uses role-based authentication and authorization.
+
+The supported roles are:
+
+```text
+Admin
+Staff
+User
+```
+
+Role-based access control ensures that users cannot access functionality outside their assigned permissions.
+
+Examples:
+
+- A Trekker cannot access Admin functionality.
+- A Staff member cannot manage every trek.
+- A Staff member can manage only assigned treks.
+- Admin has access to administrative functionality.
+
+Passwords are stored using password hashing rather than plain-text storage.
+
+---
+
+# 16. Running the Backend
+
+## Step 1: Create and activate the virtual environment
+
+From the project directory on Windows:
+
+```bat
+python -m venv venv
+venv\Scripts\activate
+```
+
+After activation, the terminal should show:
+
+```text
+(venv)
+```
+
+## Step 2: Install backend dependencies
+
+```bat
+cd backend
+pip install -r requirements.txt
+```
+
+## Step 3: Start Flask
+
+```bat
+python app.py
+```
+
+The backend runs at:
+
+```text
+http://127.0.0.1:5000
+```
+
+---
+
+# 17. Running the Frontend
+
+Open another terminal.
+
+Activate the same virtual environment if required for the local project workflow, then navigate to the frontend:
+
+```bat
+cd frontend
+```
+
+Install JavaScript dependencies:
+
+```bat
+npm install
+```
+
+Start the Vue development server:
+
+```bat
+npm run serve
+```
+
+The frontend runs through the Vue development server, normally at:
+
+```text
+http://localhost:8080
+```
+
+The Vue development proxy forwards `/api` requests to the Flask backend.
+
+---
+
+# 18. Redis
+
+Redis is used for:
+
+- Application caching
+- Celery message brokering
+- Celery task results
+
+For the Windows local development setup, Redis can be run using Docker.
+
+Example:
+
+```bat
+docker run -d --name tma-redis -p 6379:6379 redis:latest
+```
+
+Check that the Redis container is running:
+
+```bat
+docker exec -it tma-redis redis-cli ping
+```
+
+Expected output:
+
+```text
+PONG
+```
+
+Redis should be running when testing Redis-dependent functionality.
+
+---
+
+# 19. Redis Caching
+
+Redis caching is implemented in:
+
+```text
+backend/utils/cache.py
+```
+
+Caching is used to reduce repeated database queries for frequently requested information.
+
+Cached values use an expiration time.
+
+Cache invalidation is performed when relevant application data changes so that stale information does not remain available indefinitely.
+
+---
+
+# 20. Celery Background Jobs
+
+Celery is used for asynchronous and scheduled background tasks.
+
+The task implementation is located at:
+
+```text
+backend/tasks/jobs.py
+```
+
+Redis is used as the Celery broker and result backend.
+
+## Start the Celery Worker
+
+From the `backend` directory:
+
+```bat
+celery -A tasks.jobs.celery worker --loglevel=info --pool=solo
+```
+
+The `--pool=solo` option is used for Windows compatibility.
+
+Keep the worker terminal running while testing background tasks.
+
+## Start Celery Beat
+
+In another terminal:
+
+```bat
+cd backend
+celery -A tasks.jobs.celery beat --loglevel=info
+```
+
+Celery Beat schedules recurring tasks.
+
+---
+
+# 21. Daily Reminder Job
+
+The application includes a scheduled daily reminder task.
+
+The task can identify upcoming trekking activities and send configured notifications.
+
+The Celery schedule is configured in:
+
+```text
+backend/tasks/jobs.py
+```
+
+The application uses the configured notification method when notification settings are available.
+
+---
+
+# 22. Monthly Activity Report
+
+The application includes a scheduled monthly activity report task.
+
+The report can summarize application activity such as:
+
+- Trek activity
+- User participation
+- Booking information
+- Trek statistics
+
+The scheduled task is configured to run monthly using Celery Beat.
+
+---
+
+# 23. Email and Notification Configuration
+
+Notification configuration is controlled through environment variables where applicable.
+
+Example variables include:
+
+```text
+SMTP_HOST
+SMTP_PORT
+SMTP_USERNAME
+SMTP_PASSWORD
+SMTP_FROM
+GCHAT_WEBHOOK_URL
+```
+
+Sensitive credentials must not be committed to Git.
+
+If notification configuration is not provided, the corresponding external notification functionality may not operate.
+
+---
+
+# 24. Booking History CSV Export
+
+Users can request a CSV export of their booking history from the User Dashboard.
+
+The export is processed asynchronously using Celery.
+
+The export contains information such as:
+
+```text
+User ID
+Trek Name
+Location
+Booking Status
+Booking Date
+Trek Start Date
+Trek End Date
+```
+
+### Export flow
+
+```text
+User clicks Export
+        |
+        v
+Flask creates Celery task
+        |
+        v
+Redis queues task
+        |
+        v
+Celery Worker processes task
+        |
+        v
+CSV file is created
+        |
+        v
+User downloads CSV
+```
+
+The generated files are stored in:
+
+```text
+backend/exports/
+```
+
+---
+
+# 25. Search and Filtering
 
 Trekkers can search and filter available treks.
 
-Supported filtering can include:
+Filtering can include information such as:
 
 - Difficulty
 - Location
 - Duration
 
-The search functionality helps users find suitable trekking routes without browsing the complete list manually.
+The purpose is to help users find suitable trekking routes efficiently.
 
-Admins can also search relevant users, staff, and treks.
+Administrative functionality also provides search and management operations where supported by the application.
 
 ---
 
-# 27. Database
+# 26. Database
 
-The application uses SQLite as its database.
+The application uses SQLite.
 
 Database file:
 
@@ -814,52 +837,41 @@ Database file:
 backend/trekking.db
 ```
 
-The database is created and managed programmatically by the backend application.
+The Flask application initializes the database using Flask-SQLAlchemy.
 
-The database stores application information such as:
+The database contains application information such as:
 
 - Users
-- Staff
 - Treks
 - Bookings
-- Trek history
+- Staff information
 - Related application data
 
-The database should not be manually created using a database management application.
+The database should be managed through the application rather than manually recreating tables.
 
 ---
 
-# 28. Database Models
+# 27. Database Relationships
 
-The main model files are:
-
-```text
-backend/models/user.py
-backend/models/trek.py
-backend/models/booking.py
-```
-
-The models represent the main entities of the application and their relationships.
-
-The primary relationships are:
+The main relationship structure is:
 
 ```text
 User
  |
  +---- Booking ---- Trek
                        |
-                       +---- Staff
+                       +---- Assigned Staff
 ```
 
 A user can have multiple bookings.
 
 A trek can have multiple bookings.
 
-A staff member can be assigned to one or more treks depending on the application's assignment rules.
+Staff members can be assigned to treks according to the application's staff-assignment rules.
 
 ---
 
-# 29. Application Flow
+# 28. Application Flow
 
 ## Admin Flow
 
@@ -877,9 +889,9 @@ Admin Dashboard
      |
      +---- Manage Users
      |
-     +---- View Bookings
+     +---- Manage Bookings
      |
-     +---- Reports and Statistics
+     +---- View Statistics
 ```
 
 ## Staff Flow
@@ -914,31 +926,32 @@ User Dashboard
        |
        +---- Search Treks
        |
+       +---- Filter Treks
+       |
        +---- View Trek Details
        |
        +---- Book Trek
        |
        +---- View Booking
        |
-       +---- Trekking History
+       +---- Cancel Booking
+       |
+       +---- View History
        |
        +---- Export History
 ```
 
 ---
 
-# 30. API Organization
+# 29. API Organization
 
-The Flask API is divided into route modules.
+The Flask backend is organized into route modules.
 
 ```text
-/api/auth/...
-/api/admin/...
-/api/staff/...
-/api/user/...
+/api/...
 ```
 
-The exact endpoints are implemented in the corresponding route files:
+The main route modules are:
 
 ```text
 backend/routes/auth.py
@@ -947,57 +960,64 @@ backend/routes/staff.py
 backend/routes/user.py
 ```
 
-The frontend communicates with these APIs through:
+The Vue frontend communicates with the backend through:
 
 ```text
 frontend/src/api.js
 ```
 
+During local development, the Vue development server proxies API requests to Flask.
+
 ---
 
-# 31. Frontend Routing
+# 30. Frontend Routing
 
-Vue Router is used for navigation between application views.
+Vue Router is used for frontend navigation.
 
-The routing configuration is located at:
+The configuration is located at:
 
 ```text
 frontend/src/router.js
 ```
 
-The application provides different dashboard views based on the user's role.
+The application displays the appropriate dashboard based on the authenticated user's role.
 
 ---
 
-# 32. Security and Validation
+# 31. Security and Validation
 
-The application uses backend validation in addition to frontend validation.
+The application includes backend validation and role-based authorization.
 
-Important security considerations include:
+Security-related considerations include:
 
-- Role-based authorization
+- Password hashing
 - Authentication checks
-- Password protection
-- Input validation
+- Role-based authorization
 - Booking validation
-- Prevention of duplicate bookings
-- Prevention of unauthorized staff access
-- Environment variables for sensitive credentials
+- Duplicate booking prevention
+- Overbooking prevention
+- Staff access restrictions
+- Environment variables for sensitive configuration
+- Protected CSV download paths
 
-Sensitive values such as passwords, API keys, SMTP credentials, and webhook URLs should not be stored in the Git repository.
+Sensitive values such as passwords, SMTP credentials, and webhook URLs should never be committed to the repository.
 
 ---
 
-# 33. Environment Variables
+# 32. Environment Variables
 
-Sensitive configuration should be provided through environment variables.
+Sensitive or configurable values can be supplied through environment variables.
 
-Examples include:
+Examples:
 
 ```text
 ADMIN_USERNAME
 ADMIN_EMAIL
 ADMIN_PASSWORD
+
+SECRET_KEY
+
+REDIS_URL
 
 SMTP_HOST
 SMTP_PORT
@@ -1008,15 +1028,16 @@ SMTP_FROM
 GCHAT_WEBHOOK_URL
 ```
 
-Actual credentials should never be placed in this README or committed to Git.
+Do not commit actual passwords, API keys, SMTP credentials, or webhook URLs.
 
 ---
 
-# 34. Git and Project Files
+# 33. Git and Ignored Files
 
-The following files and directories should normally be excluded from Git:
+The repository should exclude generated or sensitive files such as:
 
 ```text
+venv/
 backend/venv/
 frontend/node_modules/
 __pycache__/
@@ -1024,26 +1045,26 @@ __pycache__/
 .env
 ```
 
-Sensitive files and credentials must also be excluded.
+Sensitive configuration must not be committed.
 
-The README, source code, project configuration, and required project documentation should be included in the project submission.
+Generated export files should also be excluded if they are not required for submission.
 
 ---
 
-# 35. Testing
+# 34. Testing Checklist
 
-The application should be tested for the following scenarios:
+Before submission, test the following.
 
-### Authentication
+## Authentication
 
 - User registration
 - User login
 - Staff login
 - Admin login
-- Invalid credentials
+- Invalid login credentials
 - Unauthorized access
 
-### Trek Management
+## Trek Management
 
 - Create trek
 - Update trek
@@ -1051,7 +1072,7 @@ The application should be tested for the following scenarios:
 - Assign staff
 - Update available slots
 
-### Booking
+## Booking
 
 - Book an open trek
 - Prevent duplicate booking
@@ -1059,131 +1080,191 @@ The application should be tested for the following scenarios:
 - Cancel booking
 - View booking history
 
-### Staff
+## Staff
 
 - View assigned treks
 - Prevent access to unassigned treks
-- Update trek information
+- Update assigned trek information
 - Mark trek as completed
 
-### Background Jobs
+## Redis
 
 - Start Redis
-- Start Celery worker
+- Verify Redis responds with `PONG`
+- Verify cache-dependent functionality
+
+## Celery
+
+- Start Celery Worker
 - Start Celery Beat
-- Test reminder task
-- Test monthly report
-- Test booking export
+- Test asynchronous tasks
+- Test scheduled tasks
+- Test CSV export
 
 ---
 
-# 36. Testing a Celery Job
+# 35. Manual Celery Task Testing
 
-The daily reminder task can be tested manually with:
+The daily reminder task can be tested manually from the `backend` directory:
 
-```bash
-cd backend
+```bat
 python -c "from tasks.jobs import send_daily_reminders as t; print(t())"
 ```
 
-This allows the task to be checked without waiting for the scheduled execution time.
+The CSV export task can also be tested through the application's User Dashboard.
 
 ---
 
-# 37. Running the Complete Application
+# 36. Complete Local Setup
 
-For a complete local demonstration, the following services should be available:
+For a complete local demonstration, the following services can be run.
 
-### Terminal 1 - Redis
+### Terminal 1 — Redis
 
-Start Redis using the Redis installation available on the local machine.
+Start the Redis Docker container:
 
-### Terminal 2 - Flask Backend
+```bat
+docker run -d --name tma-redis -p 6379:6379 redis:latest
+```
 
-```bash
+If the container already exists, start it with:
+
+```bat
+docker start tma-redis
+```
+
+Check Redis:
+
+```bat
+docker exec -it tma-redis redis-cli ping
+```
+
+Expected:
+
+```text
+PONG
+```
+
+### Terminal 2 — Flask Backend
+
+```bat
 cd backend
+venv\Scripts\activate
 python app.py
 ```
 
-### Terminal 3 - Vue Frontend
+### Terminal 3 — Vue Frontend
 
-```bash
+```bat
 cd frontend
 npm run serve
 ```
 
-### Terminal 4 - Celery Worker
+### Terminal 4 — Celery Worker
 
-```bash
+```bat
 cd backend
+venv\Scripts\activate
 celery -A tasks.jobs.celery worker --loglevel=info --pool=solo
 ```
 
-### Terminal 5 - Celery Beat
+### Terminal 5 — Celery Beat
 
-```bash
+```bat
 cd backend
+venv\Scripts\activate
 celery -A tasks.jobs.celery beat --loglevel=info
 ```
 
-Celery-related terminals are required when demonstrating background jobs.
+Celery Worker and Celery Beat terminals should remain open while demonstrating background jobs.
+
+---
+
+# 37. Admin Configuration
+
+The initial Admin account is created automatically when the Flask application starts if no Admin account already exists.
+
+The credentials can be configured using:
+
+```text
+ADMIN_USERNAME
+ADMIN_EMAIL
+ADMIN_PASSWORD
+```
+
+If these variables are not configured, the application's development defaults are used.
+
+For a real deployment, the default development password should be changed through environment configuration.
+
+Credentials should never be committed to Git.
 
 ---
 
 # 38. Reports and Statistics
 
-The Admin section provides access to application-level statistics.
+The Admin functionality provides application-level statistics and management information where supported.
 
 Examples include:
 
-- Total number of treks
-- Total number of users
-- Total number of staff
-- Total number of bookings
+- Total treks
+- Total users
+- Total staff
+- Total bookings
 - Trek participation
+- Booking information
 - Trek history
-- Popular trekking routes
+- Monthly activity information
 
-Monthly activity reporting is handled through the background job system.
+The monthly activity report is processed by the Celery background-job system.
 
 ---
 
 # 39. Responsive Design
 
-The frontend is designed to work on both desktop and mobile screen sizes.
+Bootstrap is used for responsive UI styling.
 
-Bootstrap is used for responsive layout and interface styling.
-
-The main dashboards are designed around the requirements of:
+The application is designed to provide usable interfaces for:
 
 - Admin
 - Trek Staff
 - Trekkers
 
+The Vue frontend can be accessed from a desktop browser during local demonstration.
+
 ---
 
-# 40. Important Project Notes
+# 40. Final Testing Before Submission
 
-This project is intended to run locally for demonstration and evaluation.
+Before creating the final submission, perform a complete end-to-end test.
 
-The project should be tested from a clean environment before submission.
-
-Before the final submission:
-
-1. Install backend dependencies.
-2. Install frontend dependencies.
-3. Verify database creation and initialization.
-4. Verify Admin login.
-5. Verify Trekker registration.
-6. Verify Staff functionality.
-7. Verify booking functionality.
-8. Verify overbooking prevention.
-9. Verify Redis caching.
-10. Verify Celery jobs.
-11. Verify CSV export.
-12. Remove sensitive credentials.
-13. Check `.gitignore`.
-14. Test the complete application from start to finish.
+1. Create and activate the Python virtual environment.
+2. Install backend dependencies.
+3. Install frontend dependencies.
+4. Start Redis.
+5. Verify Redis with `PONG`.
+6. Start Flask.
+7. Start Vue.
+8. Start Celery Worker.
+9. Start Celery Beat.
+10. Verify Admin login.
+11. Verify Trekker registration.
+12. Verify Staff creation by Admin.
+13. Verify staff assignment.
+14. Verify trek creation and management.
+15. Verify trek search and filtering.
+16. Verify booking.
+17. Verify duplicate-booking prevention.
+18. Verify overbooking prevention.
+19. Verify booking cancellation.
+20. Verify trekking history.
+21. Verify CSV export.
+22. Verify Redis caching.
+23. Verify Celery tasks.
+24. Verify scheduled jobs.
+25. Check `.gitignore`.
+26. Remove unnecessary generated files.
+27. Remove sensitive credentials.
+28. Test the complete application again from start to finish.
 
 ---
 
@@ -1210,47 +1291,62 @@ I am also prepared to explain the implementation and make changes to the applica
 
 # 42. Viva Preparation
 
-The following parts of the project should be understood before the viva:
+The following topics should be understood before the viva:
 
 - Flask application structure
 - Vue.js application structure
 - REST API communication
 - SQLite database
+- Flask-SQLAlchemy
 - Database models and relationships
 - Authentication
+- Password hashing
 - Role-based authorization
 - Admin functionality
 - Staff functionality
 - User functionality
 - Booking validation
-- Prevention of overbooking
+- Duplicate booking prevention
+- Overbooking prevention
 - Redis caching
 - Celery workers
-- Celery scheduled tasks
-- CSV export
+- Celery Beat
+- Scheduled tasks
+- Asynchronous CSV export
 - Environment variables
 - Frontend-backend communication
+- Vue development proxy
 
-The project should be capable of being run locally during the demonstration.
+The application should be capable of being run locally during the demonstration.
 
 ---
 
 # 43. Project Submission
 
-The complete project should be submitted according to the project submission instructions.
+The final submission should contain the required source code and documentation.
 
-The submission should contain the required source code and project documentation.
-
-Before creating the final ZIP file, unnecessary generated files should be removed, including:
+Before creating the final ZIP file, remove unnecessary generated files such as:
 
 ```text
+venv/
 backend/venv/
 frontend/node_modules/
 __pycache__/
 *.pyc
 ```
 
-Sensitive credentials, passwords, API keys, SMTP credentials, and webhook URLs must not be included in the submission.
+Do not include:
+
+```text
+.env
+Passwords
+API keys
+SMTP credentials
+Google Chat webhook URLs
+Other private credentials
+```
+
+Keep the required source code, configuration, README, and project documentation.
 
 ---
 
@@ -1258,14 +1354,15 @@ Sensitive credentials, passwords, API keys, SMTP credentials, and webhook URLs m
 
 The Trekking Management Application provides a centralized platform for managing trekking activities.
 
-It allows:
+The application allows:
 
-- Admins to manage the complete trekking system
+- Admins to manage the trekking system
+- Admins to create and assign Trek Staff
 - Staff to manage their assigned treks
-- Trekkers to discover and book treks
+- Trekkers to register and book treks
 - The system to prevent duplicate bookings and overbooking
-- Redis to improve frequently accessed data performance
-- Celery to process scheduled and asynchronous tasks
-- Users to maintain and export their trekking history
+- Redis to provide caching and support Celery
+- Celery to process asynchronous and scheduled tasks
+- Users to view and export their booking history
 
-The application is designed as a modular full-stack system that can be demonstrated and operated on a local machine.
+The application is designed as a modular full-stack system that can be demonstrated locally using Flask, Vue.js, SQLite, Redis, and Celery.
